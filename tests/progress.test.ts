@@ -83,3 +83,25 @@ describe('streak', () => {
     expect(streak(s, new Date('2026-12-14T12:00:00Z'))).toBe(0);
   });
 });
+
+describe('resetAllSiteData', () => {
+  it('removes every stockschool.* key and nothing else', async () => {
+    const { resetAllSiteData } = await import('../src/core/progress');
+    const store = new Map<string, string>();
+    const storage = {
+      get length() { return store.size; },
+      key: (i: number) => [...store.keys()][i] ?? null,
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+      clear: () => store.clear(),
+    } as Storage;
+    storage.setItem('stockschool.progress.v1', '{}');
+    storage.setItem('stockschool.tiingoKey', 'abc');
+    storage.setItem('stockschool.realdata.v1', '[]');
+    storage.setItem('other-site', 'keep');
+    expect(resetAllSiteData(storage)).toBe(3);
+    expect(storage.length).toBe(1);
+    expect(storage.getItem('other-site')).toBe('keep');
+  });
+});

@@ -140,6 +140,24 @@ export function save(s: AppState, storage: Storage = localStorage): void {
   storage.setItem(STORAGE_KEY, JSON.stringify(s));
 }
 
+/** Every key this site writes starts with this prefix. */
+export const SITE_KEY_PREFIX = 'stockschool.';
+
+/**
+ * Wipe everything this site stored in the browser: progress, paper account,
+ * journal, settings, saved real datasets and the data-source API key.
+ * Returns how many keys were removed. Keys from other sites are untouched.
+ */
+export function resetAllSiteData(storage: Storage = localStorage): number {
+  const keys: string[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const k = storage.key(i);
+    if (k && k.startsWith(SITE_KEY_PREFIX)) keys.push(k);
+  }
+  keys.forEach((k) => storage.removeItem(k));
+  return keys.length;
+}
+
 export function exportJson(s: AppState): string {
   return JSON.stringify({ app: 'stock-school', exportedAt: new Date().toISOString(), state: s }, null, 2);
 }

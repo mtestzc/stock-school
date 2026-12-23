@@ -23,7 +23,14 @@ export function update(fn: (s: AppState) => void): void {
   persist();
 }
 
+let frozen = false;
+/** Stop saving (used right before a full reset reloads the page). */
+export function freezeState(): void {
+  frozen = true;
+}
+
 function persist() {
+  if (frozen) return;
   try {
     save(state);
   } catch {

@@ -2,6 +2,7 @@ import './styles.css';
 import { h } from './ui/dom';
 import { getState, levelOf, subscribe } from './ui/store';
 import { badge, setDataBadge } from './ui/badge';
+import { resetWholeSite } from './ui/reset';
 import { homePage } from './pages/home';
 import { coursePage, lessonPage } from './pages/course';
 import { tradePage } from './pages/trade';
@@ -116,6 +117,9 @@ function buildShell() {
       h('div', { class: 'nav-group' }, h('div', { class: 'nav-title' }, g.title), ...g.items.map(([href, ico, label]) => h('a', { href: `#${href}`, 'data-nav': href }, h('span', { class: 'ico' }, ico), label))),
     );
   }
+  sidebar.appendChild(
+    h('div', { class: 'nav-group' }, h('button', { class: 'nav-btn', type: 'button', onclick: () => void resetWholeSite() }, h('span', { class: 'ico' }, '↺'), 'Reset website')),
+  );
   sidebar.appendChild(h('div', { class: 'small muted', style: 'padding:10px' }, 'Educational only. No real money, no broker connections. Not financial advice.'));
   for (const [href, ico, label] of BOTTOM) bottom.appendChild(h('a', { href: `#${href}`, 'data-nav': href }, h('span', { class: 'ico' }, ico), label));
   app.append(skip, topbar, sidebar, h('div', { class: 'scrim', onclick: toggle }), main, bottom);

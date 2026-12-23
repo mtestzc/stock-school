@@ -1,7 +1,8 @@
 import { GENERAL_SOURCES, glossary, LESSON_ORDER, LEVELS, lessonNumber } from '../content/course';
 import { createAccount } from '../core/portfolio';
-import { defaultState, exportJson, lessonProgress, streak, validateImport } from '../core/progress';
+import { exportJson, lessonProgress, streak, validateImport } from '../core/progress';
 import { h, downloadText } from '../ui/dom';
+import { resetWholeSite } from '../ui/reset';
 import { ACHIEVEMENTS, getState, levelOf, setState, toast, update } from '../ui/store';
 
 export function glossaryPage(root: HTMLElement) {
@@ -92,8 +93,14 @@ export function profilePage(root: HTMLElement) {
         'div',
         { class: 'row' },
         h('button', { class: 'btn ghost', onclick: () => { if (window.confirm('Reset the paper trading account to $10,000? Trades and journal will be cleared.')) { update((x) => (x.trader.account = createAccount(1_000_000, x.trader.account.fees))); toast('Paper account reset.', 'info'); } } }, 'Reset paper account'),
-        h('button', { class: 'btn ghost', style: 'color:var(--down)', onclick: () => { if (window.confirm('Erase ALL progress in this browser? Export a backup first if you might want it.')) { setState(defaultState()); location.hash = '#/'; location.reload(); } } }, 'Erase all progress'),
       ),
+    ),
+    h(
+      'div',
+      { class: 'card danger-zone', style: 'margin-top:16px' },
+      h('h2', null, 'Reset the whole website'),
+      h('p', { class: 'small muted' }, 'Start completely fresh: erases all progress, XP, achievements, the paper account and journal, settings, loaded real data and your saved API key from this browser. Nothing is stored anywhere else, so this cannot be undone.'),
+      h('button', { class: 'btn danger', onclick: () => void resetWholeSite() }, 'Reset everything…'),
     ),
   );
 }
