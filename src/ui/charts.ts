@@ -180,7 +180,9 @@ function renderChart(host: HTMLElement, spec: ChartSpec) {
   // x labels
   const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 90))));
   for (let i = 0; i < n; i += every) {
-    svg.appendChild(el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', class: 'axis' }, spec.labels[i]));
+    const xi = x(i);
+    const anchor = xi - left < 30 ? 'start' : left + plotW - xi < 30 ? 'end' : 'middle';
+    svg.appendChild(el('text', { x: anchor === 'start' ? Math.max(left, xi - 4) : xi, y: H - 6, 'text-anchor': anchor, class: 'axis' }, spec.labels[i]));
   }
 
   // bands
@@ -263,7 +265,7 @@ function renderChart(host: HTMLElement, spec: ChartSpec) {
       const hgt = ((c.v ?? 0) / vmax) * volH;
       svg.appendChild(el('rect', { x: x(i) - bw / 2, y: cursorY + volH - hgt, width: bw, height: hgt, class: c.c >= c.o ? 'vol up' : 'vol down' }));
     });
-    svg.appendChild(el('text', { x: left + 2, y: cursorY + 10, class: 'axis' }, 'Volume'));
+    svg.appendChild(el('text', { x: left + 2, y: cursorY + 10, class: 'axis halo' }, 'Volume'));
     cursorY += volH + gap;
   }
 

@@ -138,9 +138,9 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 
 /* ---------- stats ---------- */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-.stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; container-type: inline-size; }
 .stat-label { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.stat-value { font-family: var(--mono); font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-value { font-family: var(--mono); font-size: min(1.15rem, 13.5cqi); font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stat-sub { font-size: .76rem; color: var(--faint); }
 
 /* ---------- tables ---------- */
@@ -228,6 +228,7 @@ svg.chart { display: block; max-width: 100%; user-select: none; }
 svg.chart .grid { stroke: var(--line); stroke-width: 1; }
 svg.chart .grid.strong { stroke: var(--line2); }
 svg.chart .axis { fill: var(--faint); font-size: 10.5px; font-family: var(--mono); }
+svg.chart .axis.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 svg.chart .axis.tag { fill: white; font-weight: 600; }
 svg.chart .candle.up { stroke: var(--up); fill: var(--up); }
 svg.chart .candle.down { stroke: var(--down); fill: var(--down); }
@@ -341,3 +342,10 @@ svg.chart .chart-shade-label { fill: var(--muted); font-size: 11px; font-weight:
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Accessibility: skip link and focus */
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; background: var(--accent); color: white; padding: 8px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 10px; }
+.main:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

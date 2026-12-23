@@ -11,9 +11,33 @@ import { backtestPage } from './pages/backtest';
 import { monteCarloPage } from './pages/montecarlo';
 import { dataPage } from './pages/data';
 import { aboutPage, glossaryPage, profilePage } from './pages/misc';
+import { findLesson, lessonNumber } from './content/course';
 
 export type Cleanup = (() => void) | void;
 export type Page = (root: HTMLElement, params: string[]) => Cleanup;
+
+const SITE = 'Stock School';
+const TITLES: Record<string, string> = {
+  '/course': 'Course',
+  '/trade': 'Paper Trading',
+  '/orderbook': 'Order Book',
+  '/replay': 'Historical Replay',
+  '/backtest': 'Backtester',
+  '/montecarlo': 'Monte Carlo Risk',
+  '/data': 'Data sources',
+  '/glossary': 'Glossary',
+  '/profile': 'Progress & settings',
+  '/about': 'About & sources',
+};
+
+function titleFor(nav: string, params: string[]): string {
+  if (nav === '/') return `${SITE}: learn investing and trading from zero`;
+  if (params[0] && nav === '/course' && params.length) {
+    const f = findLesson(params[0]);
+    if (f) return `${lessonNumber(f.lesson.id)} ${f.lesson.title} · ${SITE}`;
+  }
+  return `${TITLES[nav] ?? 'Page not found'} · ${SITE}`;
+}
 
 const routes: { re: RegExp; page: Page; nav: string }[] = [
   { re: /^\/?$/, page: homePage, nav: '/' },
@@ -56,7 +80,7 @@ const BOTTOM = [
 const root = document.getElementById('app')!;
 const xpChip = h('a', { class: 'xp-chip', href: '#/profile', style: 'text-decoration:none' });
 const app = h('div', { class: 'app' });
-const main = h('main', { class: 'main', id: 'main' });
+const main = h('main', { class: 'main', id: 'main', tabindex: '-1' });
 const sidebar = h('nav', { class: 'sidebar nav', 'aria-label': 'Main' });
 const bottom = h('nav', { class: 'bottom-nav', 'aria-label': 'Quick' });
 
@@ -77,6 +101,7 @@ function renderXp() {
 
 function buildShell() {
   const toggle = () => app.classList.toggle('nav-open');
+  const skip = h('a', { class: 'skip-link', href: '#main', onclick: (e: Event) => { e.preventDefault(); main.focus(); } }, 'Skip to content');
   const topbar = h(
     'header',
     { class: 'topbar' },
@@ -93,7 +118,7 @@ function buildShell() {
   }
   sidebar.appendChild(h('div', { class: 'small muted', style: 'padding:10px' }, 'Educational only. No real money, no broker connections. Not financial advice.'));
   for (const [href, ico, label] of BOTTOM) bottom.appendChild(h('a', { href: `#${href}`, 'data-nav': href }, h('span', { class: 'ico' }, ico), label));
-  app.append(topbar, sidebar, h('div', { class: 'scrim', onclick: toggle }), main, bottom);
+  app.append(skip, topbar, sidebar, h('div', { class: 'scrim', onclick: toggle }), main, bottom);
   root.appendChild(app);
 }
 
@@ -111,12 +136,21 @@ function route() {
   const host = h('div', { class: 'page' });
   main.appendChild(host);
   if (!match) {
-    host.append(h('h1', null, 'Page not found'), h('a', { href: '#/' }, 'Go home'));
+    document.title = titleFor('', []);
+    host.append(
+      h('div', { class: 'card', style: 'max-width:560px;margin:40px auto;text-align:center' },
+        h('h1', null, 'Page not found'),
+        h('p', { class: 'muted' }, 'That link does not match any page. Your progress is safe.'),
+        h('div', { class: 'row', style: 'justify-content:center;gap:10px' }, h('a', { class: 'btn primary', href: '#/' }, 'Go to dashboard'), h('a', { class: 'btn', href: '#/course' }, 'Open the course')),
+      ),
+    );
     return;
   }
-  cleanup = match.r.page(host, match.m!.slice(1).filter((x) => x != null) as string[]);
+  const params = match.m!.slice(1).filter((x) => x != null) as string[];
+  document.title = titleFor(match.r.nav, params);
+  cleanup = match.r.page(host, params);
   window.scrollTo(0, 0);
-  main.focus?.();
+  main.focus?.({ preventScroll: true });
 }
 
 buildShell();
