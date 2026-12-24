@@ -34,6 +34,17 @@ The badge in the top bar, and next to each chart, always shows which kind of dat
 - There is no server, no `.env` file and no key anywhere in this repository. `.gitignore` also blocks `.env*` and `data/real/`, just in case.
 - On a shared computer, use **Data → Forget key** when you're done.
 
+## Login (private site)
+
+The published site opens only with a username and password.
+
+- **How it works:** `npm run build` encrypts the app's code (`scripts/lock.mjs`). The browser decrypts it only after the right username and password are entered (`scripts/gate.js`), so the lessons, labs and simulators can't run without the login. This happens entirely in the browser, and no server is involved.
+- **No password in the repo:** `login/` holds an RSA public key and a private key that is encrypted with the login. Both are safe to commit. The password itself is never written anywhere.
+- **Change or add the login:** run `npm run make-login -- <username> <new-password>`, then commit `login/` and push. There is one shared login. Anyone who has it can sign in.
+- **What it does not hide:** this repository is public, so its source code and history stay readable on GitHub. Make the repo private (GitHub Pro is needed for Pages on a private repo) if that matters to you.
+- **Signing out and staying signed in:** **Log out** in the sidebar signs you out. **Keep me signed in** remembers the login on that device. **Reset website** keeps you signed in.
+- **Development builds:** `npm run dev` and `npm run build:unlocked` skip the login.
+
 ## Run it locally
 
 Requires Node.js 20 or newer.
@@ -43,7 +54,7 @@ npm install
 npm run dev        # dev server at http://localhost:5173
 npm test           # 67 unit tests (Vitest)
 npm run typecheck  # TypeScript strict check
-npm run build      # production build into dist/
+npm run build      # production build into dist/, locked behind the login
 npm run preview    # serve the built site at http://localhost:4173
 ```
 

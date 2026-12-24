@@ -1,0 +1,12 @@
+    <div id="gate" class="gate" hidden>
+      <form class="gate-card" id="gate-form" autocomplete="on">
+        <div class="gate-brand"><img src="./icon.svg" alt="" width="40" height="40" /><span>Stock School</span></div>
+        <h1>Sign in</h1>
+        <p class="gate-sub">This site is private. Enter your username and password to continue.</p>
+        <label class="field"><span class="field-label">Username</span><input id="gate-user" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required /></label>
+        <label class="field"><span class="field-label">Password</span><input id="gate-pass" name="password" type="password" autocomplete="current-password" required /></label>
+        <label class="gate-remember"><input id="gate-remember" type="checkbox" checked /> Keep me signed in on this device</label>
+        <p id="gate-error" class="gate-error" role="alert"></p>
+        <button class="btn primary gate-btn" id="gate-btn" type="submit">Sign in</button>
+      </form>
+    </div>

@@ -85,7 +85,7 @@ describe('streak', () => {
 });
 
 describe('resetAllSiteData', () => {
-  it('removes every stockschool.* key and nothing else', async () => {
+  it('removes every stockschool.* key except the sign-in, and nothing else', async () => {
     const { resetAllSiteData } = await import('../src/core/progress');
     const store = new Map<string, string>();
     const storage = {
@@ -99,9 +99,11 @@ describe('resetAllSiteData', () => {
     storage.setItem('stockschool.progress.v1', '{}');
     storage.setItem('stockschool.tiingoKey', 'abc');
     storage.setItem('stockschool.realdata.v1', '[]');
+    storage.setItem('stockschool.login', 'signed-in');
     storage.setItem('other-site', 'keep');
     expect(resetAllSiteData(storage)).toBe(3);
-    expect(storage.length).toBe(1);
+    expect(storage.length).toBe(2);
+    expect(storage.getItem('stockschool.login')).toBe('signed-in');
     expect(storage.getItem('other-site')).toBe('keep');
   });
 });

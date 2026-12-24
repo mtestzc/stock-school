@@ -142,17 +142,20 @@ export function save(s: AppState, storage: Storage = localStorage): void {
 
 /** Every key this site writes starts with this prefix. */
 export const SITE_KEY_PREFIX = 'stockschool.';
+/** The saved sign-in (locked build only). A reset keeps you signed in. */
+export const LOGIN_KEY = 'stockschool.login';
 
 /**
  * Wipe everything this site stored in the browser: progress, paper account,
  * journal, settings, saved real datasets and the data-source API key.
+ * The saved sign-in is kept, so a reset does not log you out.
  * Returns how many keys were removed. Keys from other sites are untouched.
  */
 export function resetAllSiteData(storage: Storage = localStorage): number {
   const keys: string[] = [];
   for (let i = 0; i < storage.length; i++) {
     const k = storage.key(i);
-    if (k && k.startsWith(SITE_KEY_PREFIX)) keys.push(k);
+    if (k && k.startsWith(SITE_KEY_PREFIX) && k !== LOGIN_KEY) keys.push(k);
   }
   keys.forEach((k) => storage.removeItem(k));
   return keys.length;
